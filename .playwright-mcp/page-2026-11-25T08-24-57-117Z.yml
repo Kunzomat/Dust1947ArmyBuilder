@@ -1,0 +1,69 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - heading "Dust 1947 – Army Builder" [level=6] [ref=e6]
+      - group [ref=e7]:
+        - button "Army Builder" [ref=e8] [cursor=pointer]
+        - button "Admin" [active] [pressed] [ref=e11] [cursor=pointer]
+        - button "Miniaturenverwaltung" [ref=e14] [cursor=pointer]
+  - generic [ref=e59]:
+    - heading "⚙️ Admin Panel - Daten Verwaltung" [level=4] [ref=e60]
+    - paragraph [ref=e61]: "Verwalte alle Basis-Daten: Game Systems, Blocs, Fraktionen, Einheiten, Waffen, Regeln, Platoons und Actions"
+    - tablist [ref=e65]:
+      - tab "🎮 Game Systems" [selected] [ref=e66] [cursor=pointer]
+      - tab "🏴 Blocs" [ref=e67] [cursor=pointer]
+      - tab "🎖️ Factions" [ref=e68] [cursor=pointer]
+      - tab "⚔️ Units" [ref=e69] [cursor=pointer]
+      - tab "🔫 Weapons" [ref=e70] [cursor=pointer]
+      - tab "📜 Rules" [ref=e71] [cursor=pointer]
+      - tab "🪖 Platoons" [ref=e72] [cursor=pointer]
+      - tab "Actions" [ref=e73] [cursor=pointer]
+      - tab "Miniaturentypen" [ref=e74] [cursor=pointer]
+    - tabpanel [ref=e76]:
+      - generic [ref=e78]:
+        - generic [ref=e79]:
+          - heading "Game Systems (4)" [level=6] [ref=e80]
+          - button "Neues System" [ref=e81] [cursor=pointer]
+        - table [ref=e86]:
+          - rowgroup [ref=e87]:
+            - row [ref=e88]:
+              - columnheader "ID" [ref=e89]:
+                - button "ID" [ref=e90] [cursor=pointer]
+              - columnheader "Name" [ref=e93]:
+                - button "Name" [ref=e94] [cursor=pointer]
+              - columnheader "Beschreibung" [ref=e97]:
+                - button "Beschreibung" [ref=e98] [cursor=pointer]
+              - columnheader "Aktionen" [ref=e101]
+          - rowgroup [ref=e102]:
+            - row [ref=e103]:
+              - cell "4" [ref=e104]
+              - cell [ref=e105]:
+                - strong [ref=e106]: Dune
+              - cell "Der Kampf um Arrakis und das Spice" [ref=e107]
+              - cell [ref=e108]:
+                - button [ref=e109] [cursor=pointer]
+                - button [ref=e112] [cursor=pointer]
+            - row [ref=e115]:
+              - cell "1" [ref=e116]
+              - cell [ref=e117]:
+                - strong [ref=e118]: Dust 1947
+              - cell "Alternativer Zweiter Weltkrieg mit Mechs und Dieselpunk" [ref=e119]
+              - cell [ref=e120]:
+                - button [ref=e121] [cursor=pointer]
+                - button [ref=e124] [cursor=pointer]
+            - row [ref=e127]:
+              - cell "3" [ref=e128]
+              - cell [ref=e129]:
+                - strong [ref=e130]: Star Wars
+              - cell "Kämpfe in einer weit, weit entfernten Galaxis" [ref=e131]
+              - cell [ref=e132]:
+                - button [ref=e133] [cursor=pointer]
+                - button [ref=e136] [cursor=pointer]
+            - row [ref=e139]:
+              - cell "2" [ref=e140]
+              - cell [ref=e141]:
+                - strong [ref=e142]: Warhammer 40k
+              - cell "Düstere Science-Fiction im 41. Jahrtausend" [ref=e143]
+              - cell [ref=e144]:
+                - button [ref=e145] [cursor=pointer]
+                - button [ref=e148] [cursor=pointer]

@@ -1,6 +1,11 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Box } from "@mui/material";
 import SmartImage from "./SmartImage";
+import {
+  getCachedFactionDieSymbol,
+  normalizeSymbolUrls,
+  prepareFactionDieSymbol,
+} from "../utils/factionDieSymbol";
 import { DICE_SYMBOL_PATHS } from "./diceSymbolPaths";
 
 import iconInfanterie from "../assets/icons/infanterie.png";
@@ -163,12 +168,94 @@ function renderStatSymbols(value) {
 // unchanged).
 const DICE_PLACEHOLDER_RE = /(\[(?:target|block?|shield)\])/i;
 const DICE_PLACEHOLDER_ALIASES = { BLOC: "BLOCK" };
-export function renderRuleText(value) {
+const DIE_STYLE = {
+  display: "inline-block",
+  position: "relative",
+  width: "1em",
+  height: "1em",
+  verticalAlign: "-0.15em",
+};
+
+// Faction die: black die + white faction/bloc symbol centered. The font's
+// BLOCK glyph is only the blank black die, so without a usable symbol the
+// existing white-on-black SHIELD die is shown instead (never an empty die).
+function FactionDie({ symbolUrls }) {
+  const urls = symbolUrls || [];
+  const key = urls.join("|");
+  const [state, setState] = useState(() => ({
+    key,
+    src: getCachedFactionDieSymbol(urls),
+  }));
+  const current = state.key === key ? state.src : getCachedFactionDieSymbol(urls);
+  useEffect(() => {
+    if (!urls.length) return undefined;
+    let alive = true;
+    prepareFactionDieSymbol(urls).then((src) => {
+      if (alive) setState({ key, src });
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  if (!current) {
+    return (
+      <svg
+        data-testid="dice-symbol-block"
+        viewBox="0 0 1002 1000"
+        width="1em"
+        height="1em"
+        style={{ ...DIE_STYLE, fill: "#000" }}
+        fill="#000"
+        aria-label="block"
+        role="img"
+      >
+        <path d={DICE_SYMBOL_PATHS.SHIELD} fill="#000" />
+      </svg>
+    );
+  }
+  return (
+    <span
+      data-testid="dice-symbol-block"
+      data-faction-symbol="true"
+      role="img"
+      aria-label="block"
+      style={DIE_STYLE}
+    >
+      <svg
+        viewBox="0 0 1002 1000"
+        width="1em"
+        height="1em"
+        style={{ position: "absolute", left: 0, top: 0, width: "1em", height: "1em" }}
+        fill="#000"
+      >
+        <path d={DICE_SYMBOL_PATHS.BLOCK} fill="#000" />
+      </svg>
+      <img
+        src={current}
+        alt=""
+        style={{
+          position: "absolute",
+          left: "12%",
+          top: "12%",
+          width: "76%",
+          height: "76%",
+          objectFit: "fill",
+        }}
+      />
+    </span>
+  );
+}
+
+export function renderRuleText(value, symbolUrls) {
   const text = String(value ?? "");
   if (!DICE_PLACEHOLDER_RE.test(text)) return text;
   return text.split(DICE_PLACEHOLDER_RE).map((part, idx) => {
     const rawKey = part.slice(1, -1).toUpperCase();
     const key = DICE_PLACEHOLDER_ALIASES[rawKey] || rawKey;
+    if (part.startsWith("[") && key === "BLOCK") {
+      return <FactionDie key={idx} symbolUrls={symbolUrls} />;
+    }
     if (part.startsWith("[") && DICE_SYMBOL_PATHS[key]) {
       return (
         <svg
@@ -283,6 +370,10 @@ function CardFront({ details = {}, bgColor }) {
   const weapons = asList(details.weapons);
   const specialRules = asList(details.special_rules);
   const symbolUrl = details.faction_symbol_url || details.bloc_symbol_url;
+  const dieSymbolUrls = normalizeSymbolUrls([
+    details.faction_symbol_url,
+    details.bloc_symbol_url,
+  ]);
   const symbolAlt = details.faction || details.bloc_name || "Faction";
   const factionInitial = details.faction
     ? details.faction.charAt(0).toUpperCase()
@@ -680,7 +771,7 @@ function CardFront({ details = {}, bgColor }) {
                 {r.note ? ` (${r.note})` : ""}
                 {r.desc ? ":" : ""}
               </Box>
-              {r.desc ? <> {renderRuleText(r.desc)}</> : ""}
+              {r.desc ? <> {renderRuleText(r.desc, dieSymbolUrls)}</> : ""}
             </Box>
           ))}
           {clipped && (

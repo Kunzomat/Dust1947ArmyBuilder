@@ -15,6 +15,7 @@ import PlatoonManager from './admin/PlatoonManager';
 import BlocManager from './admin/BlocManager';
 import GameSystemManager from './admin/GameSystemManager';
 import ActionManager from './admin/ActionManager';
+import MiniatureTypeManager from './admin/MiniatureTypeManager';
 
 function TabPanel({ children, value, index }) {
   return (
@@ -24,7 +25,7 @@ function TabPanel({ children, value, index }) {
   );
 }
 
-const ADMIN_TAB_COUNT = 8;
+const ADMIN_TAB_COUNT = 9;
 
 export default function AdminPanel() {
   // Restore last visited Admin tab after a reload (e.g. F5 on Admin -> Units stays on Units).
@@ -61,6 +62,7 @@ export default function AdminPanel() {
           <Tab label="📜 Rules" />
           <Tab label="🪖 Platoons" />
           <Tab label="Actions" />
+          <Tab label="Miniaturentypen" />
         </Tabs>
 
         <TabPanel value={currentTab} index={0}>
@@ -86,6 +88,9 @@ export default function AdminPanel() {
         </TabPanel>
         <TabPanel value={currentTab} index={7}>
           <ActionManager />
+        </TabPanel>
+        <TabPanel value={currentTab} index={8}>
+          <MiniatureTypeManager />
         </TabPanel>
       </Paper>
     </Container>

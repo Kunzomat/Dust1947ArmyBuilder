@@ -29,15 +29,17 @@ import {
   IconButton,
   Tooltip,
 } from "@mui/material";
-import { Settings, Build, List as ListIcon, Groups, Description, ContentCopy, Edit, Delete, Add, PictureAsPdf } from "@mui/icons-material";
+import { Settings, Build, List as ListIcon, Groups, Description, ContentCopy, Edit, Delete, Add, PictureAsPdf, Inventory2 } from "@mui/icons-material";
 import ConfirmDialog from "./components/ConfirmDialog";
 import ArmyFormDialog from "./components/ArmyFormDialog";
 import AddPlatoonDialog from "./components/AddPlatoonDialog";
 import AddUnitDialog from "./components/AddUnitDialog";
 import UnitCard from "./components/UnitCard";
 import AdminPanel from "./components/AdminPanel";
+import MiniatureInventory from "./components/MiniatureInventory";
+import MiniatureStockAlert from "./components/MiniatureStockAlert";
 import { getImageUrl, getPlaceholderImage } from "./imageHelper";
-import { validateArmyComposition } from "./armyValidation";
+import { validateArmyComposition, getPointsByUnitType } from "./armyValidation";
 import { aggregateArmyUnits, getRemovalRequest } from "./armyUnitAggregation";
 import { exportArmyCardsPdf } from "./utils/armyPdfExport";
 import {
@@ -83,7 +85,7 @@ export default function App() {
   // Restore last mode after a reload (e.g. F5 while in Admin Panel stays in Admin Panel).
   const [mode, setMode] = useState(() => {
     const saved = sessionStorage.getItem('dust1947_mode');
-    return saved === 'admin' ? 'admin' : 'builder';
+    return saved === 'admin' || saved === 'miniatures' ? saved : 'builder';
   });
 
   useEffect(() => {
@@ -521,7 +523,7 @@ function groupSlots(platoonUnits) {
   }));
 }
 
-  useEffect(() => { if (selectedArmyId) loadArmy(selectedArmyId);}, [selectedArmyId]);
+  useEffect(() => { if (selectedArmyId && mode === 'builder') loadArmy(selectedArmyId);}, [selectedArmyId, mode]);
   useEffect(() => { loadArmies(); loadFactions(); loadBlocs(); loadGameSystems();}, []);
   useEffect(() => { if (!addPlatoonOpen || !armyDetail) return; loadAvailablePlatoons(armyDetail.army.bloc_id);}, [addPlatoonOpen, armyDetail]);
   useEffect(() => { if (!armyDetail?.platoons) return; armyDetail.platoons.forEach((p) => {loadPlatoonSlots(p.platoon_id);});}, [armyDetail]);
@@ -593,6 +595,11 @@ function groupSlots(platoonUnits) {
     return validateArmyComposition(armyDetail);
   }, [armyDetail]);
 	
+  const pointsByType = useMemo(
+    () => getPointsByUnitType(armyDetail?.units),
+    [armyDetail]
+  );
+
   const pointsUsed = armyValidation?.pointsUsed ?? armyDetail?.points_used ?? armyDetail?.army?.points_current ?? 0;
   const pointsLimit = armyValidation?.effectivePointsLimit ?? armyDetail?.army?.points_limit ?? 0;
 
@@ -619,6 +626,10 @@ function groupSlots(platoonUnits) {
                 <Settings sx={{ mr: 0.5 }} fontSize="small" />
                 Admin
               </ToggleButton>
+              <ToggleButton value="miniatures" sx={{ color: 'white', '&.Mui-selected': { bgcolor: 'rgba(255,255,255,0.2)' } }}>
+                <Inventory2 sx={{ mr: 0.5 }} fontSize="small" />
+                Miniaturen
+              </ToggleButton>
             </ToggleButtonGroup>
             <Stack direction="row" spacing={1} sx={{ width: "100%", flexWrap: "wrap", alignItems: "center", "&:empty": { display: "none" } }} />
           </Box>
@@ -643,6 +654,10 @@ function groupSlots(platoonUnits) {
               <Settings sx={{ mr: 0.5 }} fontSize="small" />
               Admin
             </ToggleButton>
+            <ToggleButton value="miniatures" sx={{ color: 'white', '&.Mui-selected': { bgcolor: 'rgba(255,255,255,0.2)' } }}>
+              <Inventory2 sx={{ mr: 0.5 }} fontSize="small" />
+              Miniaturenverwaltung
+            </ToggleButton>
           </ToggleButtonGroup>
 
           {armyDetail && mode === 'builder' && (
@@ -657,6 +672,9 @@ function groupSlots(platoonUnits) {
 
       {/* Admin Panel Mode */}
       {mode === 'admin' && <AdminPanel />}
+
+      {/* Miniaturenverwaltung Mode */}
+      {mode === 'miniatures' && <MiniatureInventory />}
 
       {/* Army Builder Mode */}
       {mode === 'builder' && (
@@ -811,6 +829,12 @@ function groupSlots(platoonUnits) {
           {` • ${armyValidation.pointsUsed}/${armyValidation.effectivePointsLimit} AP`}
           {armyValidation.bonusApAvailable > 0 &&
           ` • Bonus: ${armyValidation.bonusApUsed}/${armyValidation.bonusApAvailable} AP`}
+          <Box
+            data-testid="points-by-type"
+            sx={{ mt: 0.5, overflowWrap: "anywhere", wordBreak: "break-word", whiteSpace: "normal" }}
+          >
+            {`Infanterie: ${pointsByType.infantry} AP • Fahrzeuge: ${pointsByType.vehicles} AP • Helden: ${pointsByType.heroes} AP • Flugzeuge: ${pointsByType.aircraft} AP`}
+          </Box>
         </Alert>
 
         {armyValidation.violations.map((entry, index) => (
@@ -824,6 +848,7 @@ function groupSlots(platoonUnits) {
           Regel {entry.rule}: {entry.message}
           </Alert>
         ))}
+        <MiniatureStockAlert stock={armyDetail?.miniature_stock} />
         </Stack>
       )}
 

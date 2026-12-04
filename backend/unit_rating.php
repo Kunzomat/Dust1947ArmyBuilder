@@ -1,6 +1,37 @@
 <?php
 
 /**
+ * Würfelwert einer Statline: Sternchen sind Blast-Symbole, je "*" 1 Würfel pro
+ * Zielmodell ("*" = 5, "**" = 10, "***" = 15 bei der Referenzgröße von 5 Modellen).
+ * Zahlenwerte bleiben unverändert.
+ */
+function parse_rating_dice_value($diceStr, $starDiceValue = 5.0)
+{
+    $diceStr = trim((string)$diceStr);
+    if ($diceStr !== '' && preg_match('/^\*+$/', $diceStr)) {
+        return strlen($diceStr) * $starDiceValue;
+    }
+    return (float)$diceStr;
+}
+
+/**
+ * Reichweite einer Waffe: "4-12" (Mindest-Maximalreichweite) wird mit der
+ * Maximalreichweite (12) bewertet, die Formel kennt keine Mindestreichweite.
+ * "C", "*" und leere Werte ergeben 0.
+ */
+function parse_rating_range_value($rangeStr)
+{
+    $rangeStr = trim((string)$rangeStr);
+    if ($rangeStr === '' || $rangeStr === '*' || strtoupper($rangeStr) === 'C') {
+        return 0.0;
+    }
+    if (preg_match('/^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)$/u', $rangeStr, $m)) {
+        return max((float)$m[1], (float)$m[2]);
+    }
+    return (float)$rangeStr;
+}
+
+/**
  * Berechnet alle Komponenten des theoretischen Punktewertes für eine Einheit.
  *
  * Nutzt:
@@ -59,11 +90,7 @@ function compute_theoretical_points_components(array $unit)
             $rangeStr = isset($weapon['range']) ? $weapon['range'] : '';
             $isMelee  = ($rangeStr === 'C');
 
-            if ($rangeStr !== '' && $rangeStr !== '*' && !$isMelee) {
-                $range = (float)$rangeStr;
-            } else {
-                $range = 0.0;
-            }
+            $range = $isMelee ? 0.0 : parse_rating_range_value($rangeStr);
 
             $rangeFactor = 1.0 + $range / 12.0 / 2.0; // 0..+0.5
             if ($isMelee) {
@@ -95,13 +122,9 @@ function compute_theoretical_points_components(array $unit)
                         continue;
                     }
 
-                    // Dice verarbeiten (* = 5)
+                    // Dice verarbeiten (* = 5, ** = 10, *** = 15)
                     $diceStr = isset($stat['dice']) ? $stat['dice'] : '0';
-                    if ($diceStr === '*') {
-                        $dice = $starDiceValue;
-                    } else {
-                        $dice = (float)$diceStr;
-                    }
+                    $dice = parse_rating_dice_value($diceStr, $starDiceValue);
 
                     // Damage verarbeiten (# = 3)
                     $damageStr = isset($stat['damage']) ? $stat['damage'] : '0';

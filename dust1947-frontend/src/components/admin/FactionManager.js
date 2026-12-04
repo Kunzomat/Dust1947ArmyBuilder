@@ -20,7 +20,11 @@ import {
   Select,
   TableSortLabel,
   MenuItem,
-  Typography
+  Typography,
+  Checkbox,
+  FormControlLabel,
+  FormHelperText,
+  Chip
 } from '@mui/material';
 import { Edit, Delete, Add } from '@mui/icons-material';
 import { getImageUrl } from '../../imageHelper';
@@ -99,6 +103,12 @@ async function optimizeImageForUpload(file) {
   return canvas.toDataURL(exportType, 0.85);
 }
 
+export const BLOC_FACTION_DESCRIPTION =
+  'All units belonging to this faction are treated as bloc units for army composition and bonus point calculation.';
+
+// MySQL/PHP may deliver the flag as true/false, 1/0 or "1"/"0".
+export const isBlocFaction = (faction) => [true, 1, '1'].includes(faction?.bloc_faction);
+
 export default function FactionManager() {
   const [factions, setFactions] = useState([]);
   const [sortBy, setSortBy] = useState('name');
@@ -124,7 +134,8 @@ export default function FactionManager() {
     name: '',
     description: '',
     symbol_url: '',
-    bloc_id: ''
+    bloc_id: '',
+    bloc_faction: false
   });
 
   useEffect(() => {
@@ -238,11 +249,12 @@ export default function FactionManager() {
         name: faction.name || '',
         description: faction.description || '',
         symbol_url: faction.symbol_url || '',
-        bloc_id: faction.bloc_id || ''
+        bloc_id: faction.bloc_id || '',
+        bloc_faction: isBlocFaction(faction)
       });
     } else {
       setEditingFaction(null);
-      setFormData({ name: '', description: '', symbol_url: '', bloc_id: '' });
+      setFormData({ name: '', description: '', symbol_url: '', bloc_id: '', bloc_faction: false });
     }
     setUploadedImageName('');
     resetImagePreview();
@@ -423,6 +435,7 @@ export default function FactionManager() {
                   Bloc
                 </TableSortLabel>
               </TableCell>
+              <TableCell>Bloc Faction</TableCell>
               <TableCell sortDirection={sortBy === 'symbol_url' ? sortDirection : false}>
                 <TableSortLabel
                   active={sortBy === 'symbol_url'}
@@ -450,6 +463,9 @@ export default function FactionManager() {
                 <TableCell>{faction.id}</TableCell>
                 <TableCell><strong>{faction.name}</strong></TableCell>
                 <TableCell>{faction.bloc_name || blocs.find(b => b.id === faction.bloc_id)?.name || '-'}</TableCell>
+                <TableCell>
+                  {isBlocFaction(faction) ? <Chip size="small" color="primary" label="Bloc" /> : '-'}
+                </TableCell>
                 <TableCell>{faction.symbol_url || '-'}</TableCell>
                 <TableCell>{faction.description || '-'}</TableCell>
                 <TableCell align="right">
@@ -471,7 +487,7 @@ export default function FactionManager() {
             ))}
             {sortedFactions.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} align="center">Keine Factions fuer dieses Game System gefunden.</TableCell>
+                <TableCell colSpan={7} align="center">Keine Factions fuer dieses Game System gefunden.</TableCell>
               </TableRow>
             )}
           </TableBody>
@@ -505,6 +521,18 @@ export default function FactionManager() {
               </MenuItem>
             ))}
           </TextField>
+          <Box sx={{ mb: 2 }}>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={!!formData.bloc_faction}
+                  onChange={(e) => setFormData({ ...formData, bloc_faction: e.target.checked })}
+                />
+              }
+              label="Bloc Faction"
+            />
+            <FormHelperText sx={{ mt: -0.5, ml: 4 }}>{BLOC_FACTION_DESCRIPTION}</FormHelperText>
+          </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, alignItems: 'start', mb: 2 }}>
             <TextField
               fullWidth

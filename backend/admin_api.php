@@ -62,6 +62,13 @@ if (str_starts_with($action, 'actions.') || str_starts_with($action, 'action_typ
     exit();
 }
 
+if (str_starts_with($action, 'miniature_types.') || str_starts_with($action, 'unit_miniatures.') || str_starts_with($action, 'miniature_inventory.')) {
+    require_once __DIR__ . '/miniatures_admin.php';
+    handleMiniatureAdmin($conn, $action, $method);
+    ob_end_flush();
+    exit();
+}
+
 function nullableInt($value)
 {
     if ($value === null || $value === '') return null;
@@ -365,21 +372,28 @@ try {
             LEFT JOIN game_systems gs ON b.sytem_id = gs.id
             ORDER BY f.name
         ");
-        echo json_encode($result->fetch_all(MYSQLI_ASSOC));
+        $factions = $result->fetch_all(MYSQLI_ASSOC);
+        foreach ($factions as &$factionRow) {
+            $factionRow['bloc_faction'] = (bool)(int)($factionRow['bloc_faction'] ?? 0);
+        }
+        unset($factionRow);
+        echo json_encode($factions);
     } elseif ($action === 'factions.create') {
         $data = json_decode(file_get_contents('php://input'), true);
-        $stmt = $conn->prepare("INSERT INTO factions (name, description, symbol_url, bloc_id) VALUES (?, ?, ?, ?)");
+        $stmt = $conn->prepare("INSERT INTO factions (name, description, symbol_url, bloc_id, bloc_faction) VALUES (?, ?, ?, ?, ?)");
         $description = $data['description'] ?? '';
         $symbol = $data['symbol_url'] ?? '';
-        $stmt->bind_param('sssi', $data['name'], $description, $symbol, $data['bloc_id']);
+        $blocFaction = in_array($data['bloc_faction'] ?? false, [true, 1, '1'], true) ? 1 : 0;
+        $stmt->bind_param('sssii', $data['name'], $description, $symbol, $data['bloc_id'], $blocFaction);
         $stmt->execute();
         echo json_encode(['id' => $conn->insert_id, 'message' => 'Faction created']);
     } elseif ($action === 'factions.update') {
         $data = json_decode(file_get_contents('php://input'), true);
-        $stmt = $conn->prepare("UPDATE factions SET name=?, description=?, symbol_url=?, bloc_id=? WHERE id=?");
+        $stmt = $conn->prepare("UPDATE factions SET name=?, description=?, symbol_url=?, bloc_id=?, bloc_faction=? WHERE id=?");
         $description = $data['description'] ?? '';
         $symbol = $data['symbol_url'] ?? '';
-        $stmt->bind_param('sssii', $data['name'], $description, $symbol, $data['bloc_id'], $data['id']);
+        $blocFaction = in_array($data['bloc_faction'] ?? false, [true, 1, '1'], true) ? 1 : 0;
+        $stmt->bind_param('sssiii', $data['name'], $description, $symbol, $data['bloc_id'], $blocFaction, $data['id']);
         $stmt->execute();
         echo json_encode(['message' => 'Faction updated']);
     } elseif ($action === 'factions.delete') {

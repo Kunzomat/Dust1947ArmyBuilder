@@ -58,4 +58,48 @@ checkArmy(in_array(15, $rules, true) && !in_array(17, $rules, true), 'Siblings d
 $longType = array_map(static fn($unit) => array_merge($unit, ['type' => 'HERO']), $heroes);
 checkArmy(!in_array(17, armyTestRules(array_merge([$infantry], $longType)), true), 'Do not broaden legacy hero predicate');
 
+// --- bloc_faction (factions.bloc_faction exposed as unit.bloc_faction) ---
+function blocTestRegular($points, $o = []) {
+    static $n = 5000;
+    return armyTestUnit(array_merge(['army_unit_id' => ++$n, 'unit_id' => $n, 'unit_points' => $points, 'bloc_faction' => 0], $o));
+}
+function blocTestBloc($points, $o = []) {
+    return blocTestRegular($points, array_merge(['faction_id' => 5, 'bloc_faction' => 1], $o));
+}
+$r = armyTestResult([blocTestRegular(90), blocTestRegular(10, ['type' => 'H']), blocTestRegular(10, ['type' => 'H'])]);
+checkArmy($r['forceType'] === 'Faction Force' && $r['bonusApAvailable'] === 10 && $r['isValid'], 'Regular army keeps faction bonus');
+
+$r = armyTestResult([blocTestRegular(80), blocTestBloc(20)]);
+checkArmy($r['forceType'] === 'Faction Force' && $r['bonusApAvailable'] === 10, 'Bloc units keep faction bonus');
+$r = armyTestResult([blocTestRegular(80), blocTestBloc(20, ['bloc_faction' => 0])]);
+checkArmy($r['forceType'] === 'Bloc Force' && $r['bonusApAvailable'] === 0, 'Same unit without flag is a foreign faction');
+
+$r = armyTestResult([blocTestRegular(60), blocTestBloc(40)]);
+checkArmy($r['forceType'] === 'Bloc Force' && abs($r['factionShare'] - 0.6) < 1e-9 && !$r['pureBlocForce'], 'Bloc units do not count toward 75% share');
+$r = armyTestResult([blocTestRegular(75), blocTestBloc(25)]);
+checkArmy($r['forceType'] === 'Faction Force', 'Exactly 75% regular share qualifies');
+
+$r = armyTestResult([blocTestBloc(90), blocTestBloc(20, ['type' => 'H'])]);
+checkArmy($r['pureBlocForce'] && $r['bonusApAvailable'] === 10 && $r['bonusApUsed'] === 10 && $r['isValid'], 'Pure bloc army gets bonus financed by bloc hero');
+checkArmy(in_array(7, armyTestRules([blocTestBloc(60), blocTestBloc(50)]), true), 'Bloc bonus needs a hero');
+$r = armyTestResult([blocTestBloc(60), blocTestRegular(50)]);
+checkArmy(!$r['pureBlocForce'] && in_array(6, array_column($r['violations'], 'rule'), true), 'Bloc + regular is not pure bloc');
+
+$r = armyTestResult([blocTestRegular(75), blocTestRegular(20, ['faction_id' => 2]), blocTestBloc(10)]);
+checkArmy($r['forceType'] === 'Bloc Force' && $r['bonusApAvailable'] === 0, 'Foreign regular faction still blocks faction bonus');
+
+$r = armyTestResult([blocTestRegular(90), blocTestBloc(20, ['type' => 'H'])]);
+checkArmy($r['isValid'] && $r['bonusApUsed'] === 10, 'Bloc hero finances bonus points');
+checkArmy(in_array(7, armyTestRules([blocTestRegular(90), blocTestBloc(20)]), true), 'Bloc infantry cannot finance bonus points');
+
+$foreign = blocTestBloc(20, ['bloc_id' => 2, 'faction_id' => 6]);
+$r = armyTestResult([blocTestRegular(80), $foreign]);
+checkArmy(in_array(1, array_column($r['violations'], 'rule'), true) && $r['bonusApAvailable'] === 0, 'Foreign-bloc bloc unit still violates rule 1');
+$r = armyTestResult([$foreign]);
+checkArmy(in_array(1, array_column($r['violations'], 'rule'), true) && !$r['pureBlocForce'], 'Foreign-bloc bloc unit is no pure bloc army');
+
+$legacy = [blocTestRegular(80), blocTestRegular(20, ['faction_id' => 2])];
+$noFlag = array_map(static function ($u) { unset($u['bloc_faction']); return $u; }, $legacy);
+checkArmy(armyTestResult($noFlag) === armyTestResult($legacy), 'Missing flag equals regular faction');
+
 echo "Army validation: $checks checks passed.\n";

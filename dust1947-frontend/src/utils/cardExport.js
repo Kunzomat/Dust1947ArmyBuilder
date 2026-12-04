@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Box } from "@mui/material";
 import html2canvas from "html2canvas";
 import CardFront, { LOGICAL_WIDTH, LOGICAL_HEIGHT } from "../components/CardFront";
+import { normalizeSymbolUrls, prepareFactionDieSymbol } from "./factionDieSymbol";
 
 // Single SQUARE card: 80 x 80 mm (1 logical px = 0.2 mm).
 export const CARD_WIDTH = LOGICAL_WIDTH; // 400
@@ -257,6 +258,11 @@ export async function renderUnitCardToCanvas(details) {
   document.body.appendChild(container);
   const root = createRoot(container);
   try {
+    // Faction die symbols are generated asynchronously; have them cached so
+    // the first render already contains them.
+    await prepareFactionDieSymbol(
+      normalizeSymbolUrls([details.faction_symbol_url, details.bloc_symbol_url])
+    );
     flushSync(() => {
       root.render(
         <Box

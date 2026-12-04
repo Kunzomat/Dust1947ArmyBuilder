@@ -161,6 +161,22 @@ function dust1947_get_unit_bloc_id($unit) {
     return $value === null ? null : dust1947_to_int($value, null);
 }
 
+/**
+ * True if the unit's faction is flagged `factions.bloc_faction`. Such units are
+ * treated rule-wise as bloc units of the faction's bloc (their real faction
+ * assignment is unchanged). Missing flag (legacy payloads) = regular unit.
+ */
+function dust1947_is_bloc_faction_unit($unit) {
+    $value = $unit['bloc_faction'] ?? null;
+    return $value === true || $value === 1 || $value === '1';
+}
+
+/** Bloc unit that belongs to the army's own bloc (never foreign, never bypasses rule 1). */
+function dust1947_is_own_bloc_unit($unit, $armyBlocId) {
+    if (!dust1947_is_bloc_faction_unit($unit) || $armyBlocId === null) return false;
+    return dust1947_get_unit_bloc_id($unit) === $armyBlocId;
+}
+
 function dust1947_get_unit_identity_key($unit) {
     if (!empty($unit['unique_key'])) {
         return (string)$unit['unique_key'];
@@ -297,6 +313,8 @@ function dust1947_validate_army_composition(array $army, array $units, array $pl
     $countedFactionPoints = 0;
     foreach ($units as $unit) {
         if (dust1947_is_mercenary($unit) || dust1947_is_captured($unit)) continue;
+        // Bloc units (bloc_faction) never count toward the regular faction share.
+        if (dust1947_is_bloc_faction_unit($unit)) continue;
         $factionId = dust1947_get_unit_faction_id($unit);
         if ($factionId === null) continue;
         $unitPoints = dust1947_get_unit_total_points($unit);
@@ -320,12 +338,22 @@ function dust1947_validate_army_composition(array $army, array $units, array $pl
     }));
     $otherFactionUnits = $selectedFactionId === null
         ? []
-        : array_values(array_filter($nonMercFactionUnits, function ($unit) use ($selectedFactionId) {
+        : array_values(array_filter($nonMercFactionUnits, function ($unit) use ($selectedFactionId, $armyBlocId) {
+            // Bloc units of the army's own bloc are not foreign-faction units.
+            if (dust1947_is_own_bloc_unit($unit, $armyBlocId)) return false;
             return dust1947_get_unit_faction_id($unit) !== $selectedFactionId;
         }));
 
+    // Pure bloc force: every non-mercenary/non-captured unit is a bloc unit of
+    // the army's own bloc (and there is at least one).
+    $pureBlocForce = !$pureMercenaryForce && count($nonMercFactionUnits) > 0;
+    foreach ($nonMercFactionUnits as $unit) {
+        if (!dust1947_is_own_bloc_unit($unit, $armyBlocId)) { $pureBlocForce = false; break; }
+    }
+
     $qualifiesFactionForce = $pureMercenaryForce ||
         ($selectedFactionId !== null && $factionShare >= 0.75 && count($otherFactionUnits) === 0);
+    $qualifiesBonus = $qualifiesFactionForce || $pureBlocForce;
 
     $forceType = $pureMercenaryForce
         ? "Pure Mercenary Force"
@@ -349,11 +377,11 @@ function dust1947_validate_army_composition(array $army, array $units, array $pl
         );
     }
 
-    $bonusApAvailable = $qualifiesFactionForce ? (int)floor($pointsLimit * 0.1) : 0;
+    $bonusApAvailable = $qualifiesBonus ? (int)floor($pointsLimit * 0.1) : 0;
     $effectivePointsLimit = $pointsLimit + $bonusApAvailable;
     $bonusApUsed = max(0, $pointsUsed - $pointsLimit);
 
-    if ($pointsUsed > $pointsLimit && !$qualifiesFactionForce) {
+    if ($pointsUsed > $pointsLimit && !$qualifiesBonus) {
         $violations[] = dust1947_create_message(
             "violation",
             6,
@@ -377,7 +405,8 @@ function dust1947_validate_army_composition(array $army, array $units, array $pl
             if (!dust1947_is_hero($unit)) continue;
             $eligible = $pureMercenaryForce
                 ? dust1947_is_mercenary($unit)
-                : (($selectedFactionId !== null && dust1947_get_unit_faction_id($unit) === $selectedFactionId)
+                : (($selectedFactionId !== null && !dust1947_is_bloc_faction_unit($unit) && dust1947_get_unit_faction_id($unit) === $selectedFactionId)
+                    || dust1947_is_own_bloc_unit($unit, $armyBlocId)
                     || ($armyBlocId !== null && dust1947_get_unit_bloc_id($unit) === $armyBlocId));
             if ($eligible) {
                 $eligibleBonusHeroPoints += dust1947_get_unit_total_points($unit);
@@ -740,6 +769,7 @@ function dust1947_validate_army_composition(array $army, array $units, array $pl
         "isValid" => count($violations) === 0,
         "forceType" => $forceType,
         "pureMercenaryForce" => $pureMercenaryForce,
+        "pureBlocForce" => $pureBlocForce,
         "pointsUsed" => $pointsUsed,
         "pointsLimit" => $pointsLimit,
         "bonusApAvailable" => $bonusApAvailable,

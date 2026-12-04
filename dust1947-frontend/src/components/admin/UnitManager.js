@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import UnitMiniaturesPanel from './UnitMiniaturesPanel';
 import {
   Box,
   Button,
@@ -583,6 +584,15 @@ export function UnitEditDialog({ open, editingUnit, cloneSourceUnit, factions, g
               Bild wird gerade hochgeladen. Bitte kurz warten, bevor du speicherst.
             </Typography>
           )}
+          <Box sx={{ mt: 3, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+            {editingUnit ? (
+              <UnitMiniaturesPanel unit={editingUnit} />
+            ) : (
+              <Typography variant="body2" color="text.secondary">
+                Die Miniaturen-Zusammensetzung kann nach dem Anlegen der Unit im Bearbeiten-Dialog festgelegt werden.
+              </Typography>
+            )}
+          </Box>
         </Box>
       </DialogContent>
       <DialogActions>

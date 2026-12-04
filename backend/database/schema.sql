@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS factions (
     description TEXT,
     bloc_id INT NOT NULL,
     symbol_url VARCHAR(255),
+    bloc_faction BOOLEAN NOT NULL DEFAULT FALSE, -- 1 = all units of this faction count as bloc units of the bloc
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (bloc_id) REFERENCES blocs(id) ON DELETE CASCADE
 );

@@ -24,6 +24,14 @@ describe("renderRuleText dice symbols", () => {
     expect(html("A [BLOC] B")).toBe(html("A [BLOCK] B"));
     expect(html("A [bloc] B")).toContain('data-testid="dice-symbol-block"');
   });
+
+  it("never renders an empty black die when no faction symbol is available", () => {
+    const { container } = render(<p>{renderRuleText("[BLOC]", [])}</p>);
+    const svg = container.querySelector('[data-testid="dice-symbol-block"]');
+    expect(svg.tagName.toLowerCase()).toBe("svg");
+    expect(svg.querySelector("path")).toBeTruthy();
+    expect(container.querySelector("img")).toBeNull();
+  });
 });
 
 const weapon = (id, name, extra = {}) => ({

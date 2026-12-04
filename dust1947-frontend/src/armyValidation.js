@@ -99,6 +99,33 @@ function getBasicUnitType(unit) {
   return type || "UNKNOWN";
 }
 
+/**
+ * Sums unit points (same per-unit function as the army total: base * quantity
+ * + captured surcharge) per unit type. Only the four known categories exist;
+ * units with a missing/unknown type are counted as infantry so that the sum
+ * always equals the total.
+ */
+export function getPointsByUnitType(units) {
+  const result = { infantry: 0, vehicles: 0, heroes: 0, aircraft: 0 };
+  for (const unit of Array.isArray(units) ? units : []) {
+    const points = getUnitTotalPoints(unit);
+    switch (getBasicUnitType(unit)) {
+      case VEHICLE_TYPE:
+        result.vehicles += points;
+        break;
+      case HERO_TYPE:
+        result.heroes += points;
+        break;
+      case AIRCRAFT_TYPE:
+        result.aircraft += points;
+        break;
+      default:
+        result.infantry += points;
+    }
+  }
+  return result;
+}
+
 function isMercenary(unit) {
   return (
     unit?.is_mercenary === true ||
@@ -130,6 +157,15 @@ function getUnitFactionId(unit) {
 
 function getUnitBlocId(unit) {
   return unit?.bloc_id == null ? null : toInt(unit.bloc_id, null);
+}
+
+function isBlocFactionUnit(unit) {
+  return [true, 1, "1"].includes(unit?.bloc_faction);
+}
+
+// Bloc unit of the army's own bloc: never foreign, never bypasses rule 1.
+function isOwnBlocUnit(unit, armyBlocId) {
+  return isBlocFactionUnit(unit) && armyBlocId != null && getUnitBlocId(unit) === armyBlocId;
 }
 
 function getUnitIdentityKey(unit) {
@@ -258,6 +294,8 @@ export function validateArmyComposition(input = {}) {
   let countedFactionPoints = 0;
   for (const unit of units) {
     if (isMercenary(unit) || isCaptured(unit)) continue;
+    // Bloc units (bloc_faction) never count toward the regular faction share.
+    if (isBlocFactionUnit(unit)) continue;
     const factionId = getUnitFactionId(unit);
     if (factionId == null) continue;
     const unitPoints = getUnitTotalPoints(unit);
@@ -272,11 +310,20 @@ export function validateArmyComposition(input = {}) {
   const nonMercFactionUnits = units.filter((unit) => !isMercenary(unit) && !isCaptured(unit));
   const otherFactionUnits = selectedFactionId == null
     ? []
-    : nonMercFactionUnits.filter((unit) => getUnitFactionId(unit) !== selectedFactionId);
+    : nonMercFactionUnits.filter(
+        (unit) => !isOwnBlocUnit(unit, armyBlocId) && getUnitFactionId(unit) !== selectedFactionId
+      );
+
+  // Pure bloc force: every non-mercenary/non-captured unit is a bloc unit of the army's own bloc.
+  const pureBlocForce =
+    !pureMercenaryForce &&
+    nonMercFactionUnits.length > 0 &&
+    nonMercFactionUnits.every((unit) => isOwnBlocUnit(unit, armyBlocId));
 
   const qualifiesFactionForce =
     pureMercenaryForce ||
     (selectedFactionId != null && factionShare >= 0.75 && otherFactionUnits.length === 0);
+  const qualifiesBonus = qualifiesFactionForce || pureBlocForce;
 
   const forceType = pureMercenaryForce
     ? "Pure Mercenary Force"
@@ -306,11 +353,11 @@ export function validateArmyComposition(input = {}) {
     );
   }
 
-  const bonusApAvailable = qualifiesFactionForce ? Math.floor(pointsLimit * 0.1) : 0;
+  const bonusApAvailable = qualifiesBonus ? Math.floor(pointsLimit * 0.1) : 0;
   const effectivePointsLimit = pointsLimit + bonusApAvailable;
   const bonusApUsed = Math.max(0, pointsUsed - pointsLimit);
 
-  if (pointsUsed > pointsLimit && !qualifiesFactionForce) {
+  if (pointsUsed > pointsLimit && !qualifiesBonus) {
     violations.push(
       createMessage(
         "violation",
@@ -339,7 +386,10 @@ export function validateArmyComposition(input = {}) {
         if (pureMercenaryForce) {
           return isMercenary(unit);
         }
-        if (selectedFactionId != null && getUnitFactionId(unit) === selectedFactionId) {
+        if (selectedFactionId != null && !isBlocFactionUnit(unit) && getUnitFactionId(unit) === selectedFactionId) {
+          return true;
+        }
+        if (isOwnBlocUnit(unit, armyBlocId)) {
           return true;
         }
         return armyBlocId != null && getUnitBlocId(unit) === armyBlocId;
@@ -719,6 +769,7 @@ export function validateArmyComposition(input = {}) {
     isValid: violations.length === 0,
     forceType,
     pureMercenaryForce,
+    pureBlocForce,
     pointsUsed,
     pointsLimit,
     bonusApAvailable,

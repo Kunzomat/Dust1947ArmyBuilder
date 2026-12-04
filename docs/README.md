@@ -13,6 +13,7 @@
 - `docs/implementation/FEATURE_ANALYSIS.md`
 - `docs/implementation/IMAGE_SYSTEM_IMPLEMENTATION.md`
 - `docs/implementation/GAME_SYSTEMS_BLOCKS_UPDATE.md`
+- `docs/implementation/BLOC_FACTION.md`
 - `docs/implementation/PHPMYADMIN_GUIDE.md`
 - `docs/implementation/MYSQL_REPAIR_GUIDE.md`
 

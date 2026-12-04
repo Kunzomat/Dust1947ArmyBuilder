@@ -1,4 +1,4 @@
-import { validateArmyComposition } from "./armyValidation";
+import { validateArmyComposition, getPointsByUnitType } from "./armyValidation";
 
 function unit(overrides = {}) {
   return {
@@ -376,5 +376,140 @@ describe("validateArmyComposition", () => {
     });
 
     expect(violationRules(result)).toEqual(expect.arrayContaining([31, 32, 33]));
+  });
+});
+
+describe("getPointsByUnitType", () => {
+  test("sums per type and equals pointsUsed, including captured, quantity and unknown types", () => {
+    const units = [
+      unit({ army_unit_id: 1, type: "I", unit_points: 10, quantity: 3 }),
+      unit({ army_unit_id: 2, type: "V", unit_points: 40 }),
+      unit({ army_unit_id: 3, type: "V", unit_points: 30, is_captured: 1, quantity: 1 }),
+      unit({ army_unit_id: 4, type: "h", unit_points: 25 }),
+      unit({ army_unit_id: 5, type: "A", unit_points: 50 }),
+      unit({ army_unit_id: 6, type: "X", unit_points: 7 }),
+      unit({ army_unit_id: 7, type: null, unit_points: 3 }),
+    ];
+    const byType = getPointsByUnitType(units);
+    expect(byType).toEqual({ infantry: 40, vehicles: 72, heroes: 25, aircraft: 50 });
+
+    const result = validate({ units });
+    const sum = byType.infantry + byType.vehicles + byType.heroes + byType.aircraft;
+    expect(sum).toBe(result.pointsUsed);
+    expect(getPointsByUnitType([])).toEqual({ infantry: 0, vehicles: 0, heroes: 0, aircraft: 0 });
+  });
+});
+
+describe("bloc factions (factions.bloc_faction)", () => {
+  let nextId = 1000;
+  const regular = (points, overrides = {}) =>
+    unit({ army_unit_id: ++nextId, unit_points: points, faction_id: 1, bloc_id: 1, bloc_faction: false, ...overrides });
+  const blocUnit = (points, overrides = {}) =>
+    unit({ army_unit_id: ++nextId, unit_points: points, faction_id: 5, bloc_id: 1, bloc_faction: true, ...overrides });
+
+  test("4: a regular faction army still gets the faction bonus", () => {
+    const result = validate({ units: [regular(90), regular(10, { type: "H" }), regular(10, { type: "H" })] });
+    expect(result.forceType).toBe("Faction Force");
+    expect(result.bonusApAvailable).toBe(10);
+    expect(result.isValid).toBe(true);
+  });
+
+  test("5: allowed bloc units do not cost a regular army its faction bonus", () => {
+    const units = [regular(80), blocUnit(20, { bloc_faction: true })];
+    const result = validate({ units });
+    expect(result.forceType).toBe("Faction Force");
+    expect(result.bonusApAvailable).toBe(10);
+    expect(result.isValid).toBe(true);
+
+    // Same units without the flag: foreign faction -> bloc force (existing rule 4 behaviour).
+    const withoutFlag = validate({ units: [units[0], { ...units[1], bloc_faction: false }] });
+    expect(withoutFlag.forceType).toBe("Bloc Force");
+    expect(withoutFlag.bonusApAvailable).toBe(0);
+  });
+
+  test("6: bloc units do not count toward the required 75% regular faction share", () => {
+    const result = validate({ units: [regular(60), blocUnit(40)] });
+    expect(result.factionShare).toBeCloseTo(0.6);
+    expect(result.forceType).toBe("Bloc Force");
+    expect(result.bonusApAvailable).toBe(0);
+    expect(result.pureBlocForce).toBe(false);
+    expect(result.warnings.some((entry) => entry.rule === 3)).toBe(true);
+
+    // Exactly 75% regular AP is enough; the bloc units fill the rest.
+    const exact = validate({ units: [regular(75), blocUnit(25)] });
+    expect(exact.forceType).toBe("Faction Force");
+  });
+
+  test("7: a pure bloc army gets the bloc bonus when its conditions are met", () => {
+    const valid = validate({ units: [blocUnit(90), blocUnit(20, { type: "H" })] });
+    expect(valid.pureBlocForce).toBe(true);
+    expect(valid.forceType).toBe("Bloc Force");
+    expect(valid.bonusApAvailable).toBe(10);
+    expect(valid.bonusApUsed).toBe(10);
+    expect(valid.isValid).toBe(true);
+
+    // Bonus beyond the limit is only possible with a bloc hero (rule 7).
+    const noHero = validate({ units: [blocUnit(60), blocUnit(50)] });
+    expect(violationRules(noHero)).toContain(7);
+
+    // A bloc unit mixed with a regular foreign-faction unit is not a pure bloc army.
+    const mixed = validate({ units: [blocUnit(60), regular(50)] });
+    expect(mixed.pureBlocForce).toBe(false);
+    expect(violationRules(mixed)).toContain(6);
+  });
+
+  test("8: units of another regular faction are still foreign", () => {
+    const foreign = regular(20, { faction_id: 2, bloc_faction: false });
+    const result = validate({ units: [regular(75), foreign, blocUnit(10)] });
+    expect(result.forceType).toBe("Bloc Force");
+    expect(result.bonusApAvailable).toBe(0);
+    expect(violationRules(result)).toContain(6);
+    expect(result.warnings.some((entry) => entry.rule === 4 || entry.rule === 3)).toBe(true);
+  });
+
+  test("9: bloc heroes can finance bonus points, other bloc units cannot", () => {
+    const withHero = validate({ units: [regular(90), blocUnit(20, { type: "H" })] });
+    expect(withHero.forceType).toBe("Faction Force");
+    expect(withHero.bonusApUsed).toBe(10);
+    expect(withHero.isValid).toBe(true);
+
+    const tooSmallHero = validate({ units: [regular(95), blocUnit(5, { type: "H" }), blocUnit(10)] });
+    expect(tooSmallHero.bonusApUsed).toBe(10);
+    expect(violationRules(tooSmallHero)).toContain(7);
+
+    const bonusOnBlocInfantry = validate({ units: [regular(90), blocUnit(20)] });
+    expect(violationRules(bonusOnBlocInfantry)).toContain(7);
+  });
+
+  test("10: bloc units of a foreign bloc bypass no restriction", () => {
+    const foreignBlocUnit = blocUnit(20, { bloc_id: 2, faction_id: 6, unit_name: "Foreign Bloc Unit" });
+    const mixed = validate({ units: [regular(80), foreignBlocUnit] });
+    expect(violationRules(mixed)).toContain(1);
+    expect(mixed.forceType).toBe("Bloc Force");
+    expect(mixed.bonusApAvailable).toBe(0);
+
+    const alone = validate({ units: [foreignBlocUnit] });
+    expect(violationRules(alone)).toContain(1);
+    expect(alone.pureBlocForce).toBe(false);
+    expect(alone.bonusApAvailable).toBe(0);
+
+    const foreignBlocHero = blocUnit(20, { type: "H", bloc_id: 2, faction_id: 6 });
+    const bonus = validate({ units: [regular(90), foreignBlocHero] });
+    expect(violationRules(bonus)).toEqual(expect.arrayContaining([1, 7]));
+  });
+
+  test("11: existing army lists without the flag validate exactly as before", () => {
+    const legacy = (flag) => [
+      regular(80, flag),
+      regular(20, { faction_id: 2, ...flag }),
+    ];
+    // eslint-disable-next-line no-unused-vars
+    const missing = validate({ units: legacy({}).map(({ bloc_faction, ...rest }) => rest) });
+    const zero = validate({ units: legacy({ bloc_faction: 0 }) });
+    const stringZero = validate({ units: legacy({ bloc_faction: "0" }) });
+    expect(missing.forceType).toBe("Bloc Force");
+    expect(zero).toEqual(missing);
+    expect(stringZero).toEqual(missing);
+    expect(missing.pureBlocForce).toBe(false);
   });
 });

@@ -1,0 +1,47 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - heading "Dust 1947 – Army Builder" [level=6] [ref=e6]
+      - group [ref=e7]:
+        - button "Army Builder" [pressed] [ref=e8] [cursor=pointer]
+        - button "Admin" [ref=e11] [cursor=pointer]
+        - button "Miniaturenverwaltung" [ref=e14] [cursor=pointer]
+  - generic [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - heading "Armeen" [level=6] [ref=e21]
+        - button "Neue Armee" [ref=e22] [cursor=pointer]
+      - separator [ref=e23]
+      - generic [ref=e24]:
+        - generic [ref=e25]:
+          - generic [ref=e26]:
+            - generic: Game System
+            - generic [ref=e27]:
+              - combobox "Game System" [ref=e28] [cursor=pointer]
+              - textbox [aria-hidden]
+              - group [aria-hidden]:
+                - generic: Game System
+          - generic [ref=e29]:
+            - generic: Bloc
+            - generic [ref=e30]:
+              - combobox "Bloc" [ref=e31] [cursor=pointer]
+              - textbox [aria-hidden]
+              - group [aria-hidden]:
+                - generic: Bloc
+        - progressbar [ref=e32]
+    - generic [ref=e35]:
+      - heading "Armee" [level=6] [ref=e37]
+      - separator [ref=e38]
+      - generic [ref=e39]:
+        - generic [ref=e40]:
+          - paragraph [ref=e41]: Platoons
+          - button "Platoon hinzufügen" [ref=e42] [cursor=pointer]
+        - generic [ref=e45]:
+          - generic [ref=e46]:
+            - paragraph [ref=e47]: Einheiten
+            - button "Einheit hinzufügen" [ref=e48] [cursor=pointer]
+          - list [ref=e51]
+    - generic [ref=e52]:
+      - heading "Details" [level=6] [ref=e54]
+      - separator [ref=e55]
+      - paragraph [ref=e57]: Einheit auswählen…

@@ -6,6 +6,7 @@ require_once __DIR__ . "/auth.php";
 require_once __DIR__ . '/unit_rating.php';
 require_once __DIR__ . '/db_connection.php';
 require_once __DIR__ . '/army_validation.php';
+require_once __DIR__ . '/miniature_stock.php';
 
 // $conn ist jetzt durch db_connection.php verfügbar
 
@@ -68,6 +69,7 @@ function loadUnitDefinitions(mysqli $conn, array $unitIds): array {
             u.name AS unit_name,
             u.faction_id,
             f.bloc_id,
+            f.bloc_faction,
             f.name AS faction_name,
             u.type,
             u.is_unique,
@@ -80,7 +82,7 @@ function loadUnitDefinitions(mysqli $conn, array $unitIds): array {
         LEFT JOIN unit_rules ur ON ur.unit_id = u.id
         LEFT JOIN rules r ON r.id = ur.unit_rule_id
         WHERE u.id IN ($idList)
-        GROUP BY u.id, u.name, u.faction_id, f.bloc_id, f.name, u.type, u.is_unique, u.points, u.level, u.health
+        GROUP BY u.id, u.name, u.faction_id, f.bloc_id, f.bloc_faction, f.name, u.type, u.is_unique, u.points, u.level, u.health
     ";
 
     $result = $conn->query($sql);
@@ -94,6 +96,7 @@ function loadUnitDefinitions(mysqli $conn, array $unitIds): array {
             'unit_name' => $row['unit_name'],
             'faction_id' => (int)$row['faction_id'],
             'bloc_id' => (int)$row['bloc_id'],
+            'bloc_faction' => (int)$row['bloc_faction'],
             'faction_name' => $row['faction_name'],
             'type' => $row['type'],
             'is_unique' => (int)$row['is_unique'],
@@ -253,7 +256,7 @@ if ($action === 'unit.list') {
     if ($blocId !== null) {
         if ($selectedSystemId !== null) {
             $stmt = $conn->prepare("
-                SELECT u.*, f.bloc_id AS bloc_id, f.name AS faction_name
+                SELECT u.*, f.bloc_id AS bloc_id, f.bloc_faction AS bloc_faction, f.name AS faction_name
                 FROM units u
                 JOIN factions f ON f.id = u.faction_id
                 LEFT JOIN blocs fb ON fb.id = f.bloc_id
@@ -276,7 +279,7 @@ if ($action === 'unit.list') {
         } else {
             // Unknown army system: mercenary system cannot be matched, so hide them.
             $stmt = $conn->prepare("
-                SELECT u.*, f.bloc_id AS bloc_id, f.name AS faction_name
+                SELECT u.*, f.bloc_id AS bloc_id, f.bloc_faction AS bloc_faction, f.name AS faction_name
                 FROM units u
                 JOIN factions f ON f.id = u.faction_id
                 WHERE f.bloc_id = ?
@@ -285,7 +288,7 @@ if ($action === 'unit.list') {
         }
     } else {
         $stmt = $conn->prepare("
-            SELECT u.*, f.bloc_id AS bloc_id, f.name AS faction_name
+            SELECT u.*, f.bloc_id AS bloc_id, f.bloc_faction AS bloc_faction, f.name AS faction_name
             FROM units u
             JOIN factions f ON f.id = u.faction_id
         ");
@@ -330,6 +333,7 @@ if ($action === 'unit.get') {
       u.faction_id AS faction_id,
       f.name AS faction_name,
       f.symbol_url AS faction_symbol_url,
+      f.bloc_faction AS faction_bloc_faction,
       b.name AS bloc_name,
       b.image_url AS bloc_symbol_url,
       ur.id AS special_rule_id,
@@ -393,6 +397,7 @@ if ($action === 'unit.get') {
 					'march_speed' => $row['march_speed'],
 					'faction' => $row['faction_name'],
 					'faction_symbol_url' => $row['faction_symbol_url'],
+					'bloc_faction' => (bool)(int)$row['faction_bloc_faction'],
           'bloc_name' => $row['bloc_name'],
           'bloc_symbol_url' => $row['bloc_symbol_url'],
 					'points' => $row['points'],
@@ -503,7 +508,15 @@ if ($action === 'armies.get') {
         "units" => $units,
         "points_used" => $sum,
         "points_remaining" => ((int)$army["points_limit"]) - $sum,
-        "validation" => $validation
+        "validation" => $validation,
+        // Warning only (never blocks); computed for this army alone.
+        "miniature_stock" => (function () use ($conn, $units) {
+            try {
+                return dust1947_load_miniature_stock($conn, $units);
+            } catch (Throwable $e) {
+                return null; // migration_miniatures.sql not applied yet
+            }
+        })()
     ]);
 }
 
@@ -673,11 +686,16 @@ if ($action === 'armies.clone') {
 
 if ($action === 'factions.list') {
 	if ($_SERVER['REQUEST_METHOD'] !== 'GET') fail("Use GET", 405);
-    $sql = "SELECT id, name, symbol_url FROM factions ORDER BY name";
+    $sql = "SELECT id, name, symbol_url, bloc_id, bloc_faction FROM factions ORDER BY name";
     $res = $conn->query($sql);
     if (!$res) fail("Database error", 500);
 
-    ok(["factions" => $res->fetch_all(MYSQLI_ASSOC)]);
+    $factions = $res->fetch_all(MYSQLI_ASSOC);
+    foreach ($factions as &$factionRow) {
+        $factionRow['bloc_faction'] = (bool)(int)$factionRow['bloc_faction'];
+    }
+    unset($factionRow);
+    ok(["factions" => $factions]);
 }
 
 if ($action === 'game_systems.list') {
@@ -939,6 +957,7 @@ if ($action === 'army.analyze') {
         "bloc_valid" => $blocValid,
         "faction_bonus" => [
             "eligible" => !$validation['pureMercenaryForce'] && $validation['forceType'] === 'Faction Force',
+            "bloc_bonus_eligible" => !empty($validation['pureBlocForce']),
             "dominant_faction_id" => $validation['selectedFactionId'],
             "percent" => round(($validation['factionShare'] ?? 0) * 100, 2)
         ],

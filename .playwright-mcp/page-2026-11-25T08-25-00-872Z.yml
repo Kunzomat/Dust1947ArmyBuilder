@@ -1,0 +1,354 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - heading "Dust 1947 – Army Builder" [level=6] [ref=e6]
+      - group [ref=e7]:
+        - button "Army Builder" [ref=e8] [cursor=pointer]
+        - button "Admin" [pressed] [ref=e11] [cursor=pointer]
+        - button "Miniaturenverwaltung" [ref=e14] [cursor=pointer]
+  - generic [ref=e59]:
+    - heading "⚙️ Admin Panel - Daten Verwaltung" [level=4] [ref=e60]
+    - paragraph [ref=e61]: "Verwalte alle Basis-Daten: Game Systems, Blocs, Fraktionen, Einheiten, Waffen, Regeln, Platoons und Actions"
+    - tablist [ref=e65]:
+      - tab "🎮 Game Systems" [ref=e66] [cursor=pointer]
+      - tab "🏴 Blocs" [ref=e67] [cursor=pointer]
+      - tab "🎖️ Factions" [active] [selected] [ref=e68] [cursor=pointer]
+      - tab "⚔️ Units" [ref=e69] [cursor=pointer]
+      - tab "🔫 Weapons" [ref=e70] [cursor=pointer]
+      - tab "📜 Rules" [ref=e71] [cursor=pointer]
+      - tab "🪖 Platoons" [ref=e72] [cursor=pointer]
+      - tab "Actions" [ref=e73] [cursor=pointer]
+      - tab "Miniaturentypen" [ref=e74] [cursor=pointer]
+    - tabpanel [ref=e151]:
+      - generic [ref=e153]:
+        - generic [ref=e154]:
+          - heading "Factions (27/27)" [level=6] [ref=e155]
+          - generic [ref=e156]:
+            - generic [ref=e157]:
+              - generic: Game System
+              - generic [ref=e158]:
+                - combobox "Game System" [ref=e159] [cursor=pointer]
+                - textbox [aria-hidden]
+                - group [aria-hidden]:
+                  - generic: Game System
+            - generic [ref=e160]:
+              - generic: Bloc
+              - generic [ref=e161]:
+                - combobox "Bloc" [ref=e162] [cursor=pointer]
+                - textbox [aria-hidden]
+                - group [aria-hidden]:
+                  - generic: Bloc
+            - button "Neue Faction" [ref=e163] [cursor=pointer]
+        - table [ref=e168]:
+          - rowgroup [ref=e169]:
+            - row [ref=e170]:
+              - columnheader "ID" [ref=e171]:
+                - button "ID" [ref=e172] [cursor=pointer]
+              - columnheader "Name" [ref=e175]:
+                - button "Name" [ref=e176] [cursor=pointer]
+              - columnheader "Bloc" [ref=e179]:
+                - button "Bloc" [ref=e180] [cursor=pointer]
+              - columnheader "Bloc Faction" [ref=e183]
+              - columnheader "Symbol URL" [ref=e184]:
+                - button "Symbol URL" [ref=e185] [cursor=pointer]
+              - columnheader "Beschreibung" [ref=e188]:
+                - button "Beschreibung" [ref=e189] [cursor=pointer]
+              - columnheader "Aktionen" [ref=e192]
+          - rowgroup [ref=e193]:
+            - row [ref=e194]:
+              - cell "2" [ref=e195]
+              - cell [ref=e196]:
+                - strong [ref=e197]: Aeldari
+              - cell "Aeldari" [ref=e198]
+              - cell "-" [ref=e199]
+              - cell "http://kunzomat.de/dust1947/backend/images/aeldari.png" [ref=e200]
+              - cell "-" [ref=e201]
+              - cell [ref=e202]:
+                - button [ref=e203] [cursor=pointer]
+                - button [ref=e206] [cursor=pointer]
+            - row [ref=e209]:
+              - cell "13" [ref=e210]
+              - cell [ref=e211]:
+                - strong [ref=e212]: Allies
+              - cell "Allies" [ref=e213]
+              - cell "-" [ref=e214]
+              - cell "-" [ref=e215]
+              - cell "Generic Allies catalogue faction" [ref=e216]
+              - cell [ref=e217]:
+                - button [ref=e218] [cursor=pointer]
+                - button [ref=e221] [cursor=pointer]
+            - row [ref=e224]:
+              - cell "14" [ref=e225]
+              - cell [ref=e226]:
+                - strong [ref=e227]: Axis
+              - cell "Axis" [ref=e228]
+              - cell "-" [ref=e229]
+              - cell "-" [ref=e230]
+              - cell "Generic Axis catalogue faction" [ref=e231]
+              - cell [ref=e232]:
+                - button [ref=e233] [cursor=pointer]
+                - button [ref=e236] [cursor=pointer]
+            - row [ref=e239]:
+              - cell "19" [ref=e240]
+              - cell [ref=e241]:
+                - strong [ref=e242]: Blutkreuz
+              - cell "Axis" [ref=e243]
+              - cell "-" [ref=e244]
+              - cell "-" [ref=e245]
+              - cell "-" [ref=e246]
+              - cell [ref=e247]:
+                - button [ref=e248] [cursor=pointer]
+                - button [ref=e251] [cursor=pointer]
+            - row [ref=e254]:
+              - cell "9" [ref=e255]
+              - cell [ref=e256]:
+                - strong [ref=e257]: Bouty Hunter
+              - cell "Mercenaries" [ref=e258]
+              - cell "-" [ref=e259]
+              - cell "BoutyHunter_20260910085000.png" [ref=e260]
+              - cell "-" [ref=e261]
+              - cell [ref=e262]:
+                - button [ref=e263] [cursor=pointer]
+                - button [ref=e266] [cursor=pointer]
+            - row [ref=e269]:
+              - cell "24" [ref=e270]
+              - cell [ref=e271]:
+                - strong [ref=e272]: Captured Vehicles
+              - cell "Captured Vehicles" [ref=e273]
+              - cell "-" [ref=e274]
+              - cell "-" [ref=e275]
+              - cell "-" [ref=e276]
+              - cell [ref=e277]:
+                - button [ref=e278] [cursor=pointer]
+                - button [ref=e281] [cursor=pointer]
+            - row [ref=e284]:
+              - cell "6" [ref=e285]
+              - cell [ref=e286]:
+                - strong [ref=e287]: Clone Army
+              - cell "Star Wars Republik" [ref=e288]
+              - cell "-" [ref=e289]
+              - cell "CloneTroops_20260910081346.png" [ref=e290]
+              - cell "-" [ref=e291]
+              - cell [ref=e292]:
+                - button [ref=e293] [cursor=pointer]
+                - button [ref=e296] [cursor=pointer]
+            - row [ref=e299]:
+              - cell "12" [ref=e300]
+              - cell [ref=e301]:
+                - strong [ref=e302]: Desert Scorpions
+              - cell "Allies" [ref=e303]
+              - cell "-" [ref=e304]
+              - cell "-" [ref=e305]
+              - cell "Allied faction" [ref=e306]
+              - cell [ref=e307]:
+                - button [ref=e308] [cursor=pointer]
+                - button [ref=e311] [cursor=pointer]
+            - row [ref=e314]:
+              - cell "5" [ref=e315]
+              - cell [ref=e316]:
+                - strong [ref=e317]: Droid Army
+              - cell "Konföderation unabhängiger Systeme" [ref=e318]
+              - cell "-" [ref=e319]
+              - cell "DroidArmy_20260910081436.png" [ref=e320]
+              - cell "-" [ref=e321]
+              - cell [ref=e322]:
+                - button [ref=e323] [cursor=pointer]
+                - button [ref=e326] [cursor=pointer]
+            - row [ref=e329]:
+              - cell "4" [ref=e330]
+              - cell [ref=e331]:
+                - strong [ref=e332]: Free Sector Forces
+              - cell "Free Sector Forces" [ref=e333]
+              - cell "-" [ref=e334]
+              - cell "-" [ref=e335]
+              - cell "test" [ref=e336]
+              - cell [ref=e337]:
+                - button [ref=e338] [cursor=pointer]
+                - button [ref=e341] [cursor=pointer]
+            - row [ref=e344]:
+              - cell "20" [ref=e345]
+              - cell [ref=e346]:
+                - strong [ref=e347]: IJN
+              - cell "Axis" [ref=e348]
+              - cell "-" [ref=e349]
+              - cell "-" [ref=e350]
+              - cell "-" [ref=e351]
+              - cell [ref=e352]:
+                - button [ref=e353] [cursor=pointer]
+                - button [ref=e356] [cursor=pointer]
+            - row [ref=e359]:
+              - cell "7" [ref=e360]
+              - cell [ref=e361]:
+                - strong [ref=e362]: Jedi Order
+              - cell "Star Wars Republik" [ref=e363]
+              - cell "-" [ref=e364]
+              - cell "JediOrder_20260910081928.png" [ref=e365]
+              - cell "-" [ref=e366]
+              - cell [ref=e367]:
+                - button [ref=e368] [cursor=pointer]
+                - button [ref=e371] [cursor=pointer]
+            - row [ref=e374]:
+              - cell "21" [ref=e375]
+              - cell [ref=e376]:
+                - strong [ref=e377]: Luftwaffe
+              - cell "Axis" [ref=e378]
+              - cell "-" [ref=e379]
+              - cell "-" [ref=e380]
+              - cell "-" [ref=e381]
+              - cell [ref=e382]:
+                - button [ref=e383] [cursor=pointer]
+                - button [ref=e386] [cursor=pointer]
+            - row [ref=e389]:
+              - cell "8" [ref=e390]
+              - cell [ref=e391]:
+                - strong [ref=e392]: Mandalorians
+              - cell "Mercenaries" [ref=e393]
+              - cell "-" [ref=e394]
+              - cell "Mandalorian_20260910082035.png" [ref=e395]
+              - cell "-" [ref=e396]
+              - cell [ref=e397]:
+                - button [ref=e398] [cursor=pointer]
+                - button [ref=e401] [cursor=pointer]
+            - row [ref=e404]:
+              - cell "16" [ref=e405]
+              - cell [ref=e406]:
+                - strong [ref=e407]: Mercenaries
+              - cell "Mercenaries" [ref=e408]
+              - cell "-" [ref=e409]
+              - cell "-" [ref=e410]
+              - cell "Generic Mercenaries catalogue faction" [ref=e411]
+              - cell [ref=e412]:
+                - button [ref=e413] [cursor=pointer]
+                - button [ref=e416] [cursor=pointer]
+            - row [ref=e419]:
+              - cell "17" [ref=e420]
+              - cell [ref=e421]:
+                - strong [ref=e422]: Mythos
+              - cell "Mythos" [ref=e423]
+              - cell "-" [ref=e424]
+              - cell "-" [ref=e425]
+              - cell "Generic Mythos catalogue faction" [ref=e426]
+              - cell [ref=e427]:
+                - button [ref=e428] [cursor=pointer]
+                - button [ref=e431] [cursor=pointer]
+            - row [ref=e434]:
+              - cell "22" [ref=e435]
+              - cell [ref=e436]:
+                - strong [ref=e437]: NDAK
+              - cell "Axis" [ref=e438]
+              - cell "-" [ref=e439]
+              - cell "-" [ref=e440]
+              - cell "-" [ref=e441]
+              - cell [ref=e442]:
+                - button [ref=e443] [cursor=pointer]
+                - button [ref=e446] [cursor=pointer]
+            - row [ref=e449]:
+              - cell "28" [ref=e450]
+              - cell [ref=e451]:
+                - strong [ref=e452]: Neutral Medical Corps
+              - cell "Mercenaries" [ref=e453]
+              - cell "-" [ref=e454]
+              - cell "-" [ref=e455]
+              - cell "-" [ref=e456]
+              - cell [ref=e457]:
+                - button [ref=e458] [cursor=pointer]
+                - button [ref=e461] [cursor=pointer]
+            - row [ref=e464]:
+              - cell "30" [ref=e465]
+              - cell [ref=e466]:
+                - strong [ref=e467]: PLA
+              - cell "SSU" [ref=e468]
+              - cell "-" [ref=e469]
+              - cell "-" [ref=e470]
+              - cell "-" [ref=e471]
+              - cell [ref=e472]:
+                - button [ref=e473] [cursor=pointer]
+                - button [ref=e476] [cursor=pointer]
+            - row [ref=e479]:
+              - cell "29" [ref=e480]
+              - cell [ref=e481]:
+                - strong [ref=e482]: Red Guard
+              - cell "SSU" [ref=e483]
+              - cell "-" [ref=e484]
+              - cell "-" [ref=e485]
+              - cell "-" [ref=e486]
+              - cell [ref=e487]:
+                - button [ref=e488] [cursor=pointer]
+                - button [ref=e491] [cursor=pointer]
+            - row [ref=e494]:
+              - cell "10" [ref=e495]
+              - cell [ref=e496]:
+                - strong [ref=e497]: Sith Lords
+              - cell "Konföderation unabhängiger Systeme" [ref=e498]
+              - cell "-" [ref=e499]
+              - cell "SithLoards_20260910090144.png" [ref=e500]
+              - cell "-" [ref=e501]
+              - cell [ref=e502]:
+                - button [ref=e503] [cursor=pointer]
+                - button [ref=e506] [cursor=pointer]
+            - row [ref=e509]:
+              - cell "1" [ref=e510]
+              - cell [ref=e511]:
+                - strong [ref=e512]: Space Marines
+              - cell "Imperium" [ref=e513]
+              - cell "-" [ref=e514]
+              - cell "http://kunzomat.de/dust1947/backend/images/spacemarine.png" [ref=e515]
+              - cell "-" [ref=e516]
+              - cell [ref=e517]:
+                - button [ref=e518] [cursor=pointer]
+                - button [ref=e521] [cursor=pointer]
+            - row [ref=e524]:
+              - cell "11" [ref=e525]
+              - cell [ref=e526]:
+                - strong [ref=e527]: Special Service Brigade
+              - cell "Allies" [ref=e528]
+              - cell "-" [ref=e529]
+              - cell "-" [ref=e530]
+              - cell "Allied faction" [ref=e531]
+              - cell [ref=e532]:
+                - button [ref=e533] [cursor=pointer]
+                - button [ref=e536] [cursor=pointer]
+            - row [ref=e539]:
+              - cell "26" [ref=e540]
+              - cell [ref=e541]:
+                - strong [ref=e542]: Spetsnaz
+              - cell "SSU" [ref=e543]
+              - cell "-" [ref=e544]
+              - cell "-" [ref=e545]
+              - cell "-" [ref=e546]
+              - cell [ref=e547]:
+                - button [ref=e548] [cursor=pointer]
+                - button [ref=e551] [cursor=pointer]
+            - row [ref=e554]:
+              - cell "15" [ref=e555]
+              - cell [ref=e556]:
+                - strong [ref=e557]: SSU
+              - cell "SSU" [ref=e558]
+              - cell "-" [ref=e559]
+              - cell "-" [ref=e560]
+              - cell "Generic SSU catalogue faction" [ref=e561]
+              - cell [ref=e562]:
+                - button [ref=e563] [cursor=pointer]
+                - button [ref=e566] [cursor=pointer]
+            - row [ref=e569]:
+              - cell "3" [ref=e570]
+              - cell [ref=e571]:
+                - strong [ref=e572]: Steel Legion
+              - cell "Imperium" [ref=e573]
+              - cell "-" [ref=e574]
+              - cell "http://kunzomat.de/dust1947/backend/images/steellegion.png" [ref=e575]
+              - cell "-" [ref=e576]
+              - cell [ref=e577]:
+                - button [ref=e578] [cursor=pointer]
+                - button [ref=e581] [cursor=pointer]
+            - row [ref=e584]:
+              - cell "18" [ref=e585]
+              - cell [ref=e586]:
+                - strong [ref=e587]: USMC
+              - cell "Allies" [ref=e588]
+              - cell "-" [ref=e589]
+              - cell "-" [ref=e590]
+              - cell "-" [ref=e591]
+              - cell [ref=e592]:
+                - button [ref=e593] [cursor=pointer]
+                - button [ref=e596] [cursor=pointer]
